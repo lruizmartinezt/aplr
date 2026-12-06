@@ -1,0 +1,10 @@
+# Puertos alternativos para una prueba temporal con Docker host networking.
+api:
+  listen: ":1986"
+
+rtsp:
+  listen: ":8560"
+
+webrtc:
+  listen: ":8561"
+

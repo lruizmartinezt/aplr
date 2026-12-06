@@ -1,0 +1,13 @@
+# Credenciales y estado local del laboratorio go2rtc
+lab/go2rtc/go2rtc.yaml
+lab/go2rtc/*.log
+lab/native-go2rtc/*.log
+models/*.onnx
+models/vehicle-license-plate-detection-barrier-0106/
+output/
+__pycache__/
+.pytest_cache/
+data/*.db
+data/*.db-*
+
+

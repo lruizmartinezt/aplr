@@ -1,0 +1,10 @@
+# Sobrescribe los listeners para que la prueba nativa solo sea accesible desde este PC.
+api:
+  listen: "127.0.0.1:1984"
+
+rtsp:
+  listen: "127.0.0.1:8554"
+
+webrtc:
+  listen: "127.0.0.1:8555"
+

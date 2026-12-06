@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ALPR Chile Vision · Monitor local</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span></span></div>
+          <div>
+            <p class="eyebrow">ALPR CHILE VISION</p>
+            <h1>Monitor local</h1>
+          </div>
+        </div>
+        <div class="connection" id="connection">
+          <span class="status-dot"></span>
+          <span id="connection-label">Iniciando</span>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="viewer-card">
+          <div class="viewer-header">
+            <div>
+              <span class="camera-label">CÁMARA</span>
+              <strong>CW300 · Entrada principal</strong>
+            </div>
+            <div class="live-pill"><span></span> EN VIVO</div>
+          </div>
+          <div class="video-stage">
+            <img id="camera-stream" src="/stream.mjpg" alt="Video en vivo de la cámara CW300" />
+            <div class="video-message" id="video-message">Conectando con la cámara…</div>
+            <div class="legend">
+              <span><i class="plate"></i> Patente</span>
+            </div>
+          </div>
+          <div class="privacy-strip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.2c0 4.7 3.2 8.9 7.5 9.8 4.3-.9 7.5-5.1 7.5-9.8V6L12 3Zm0 4.2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Zm3.6 8.5H8.4v-1.1c0-1.5 2.4-2.3 3.6-2.3s3.6.8 3.6 2.3v1.1Z"/></svg>
+            Procesamiento local · No se guardan imágenes ni video
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <section class="panel-card detection-card">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">RESULTADO ACTUAL</p>
+                <h2>Detecciones</h2>
+              </div>
+              <span class="count-badge" id="total-count">0</span>
+            </div>
+            <div class="detection-grid">
+              <div class="detection-stat">
+                <span class="stat-icon plate-icon"></span>
+                <div><strong id="plate-count">0</strong><span>Patentes</span></div>
+              </div>
+            </div>
+            <div id="detection-list" class="detection-list">
+              <p class="empty-state">Sin detecciones en el fotograma actual.</p>
+            </div>
+          </section>
+
+          <section class="panel-card occupancy-card">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">AFORO ACTUAL</p>
+                <h2>Vehículos dentro</h2>
+              </div>
+              <span class="count-badge" id="occupancy-count">0</span>
+            </div>
+            <div class="occupancy-list" id="occupancy-list">
+              <p class="empty-state">No hay vehículos registrados dentro.</p>
+            </div>
+          </section>
+
+          <section class="panel-card activity-card">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">CONTROL DE ACCESO</p>
+                <h2>Movimientos recientes</h2>
+              </div>
+              <span class="direction-badge" id="camera-direction">Entrada</span>
+            </div>
+            <div class="activity-summary">
+              <span><strong id="allowed-count">0</strong> autorizados</span>
+              <span><strong id="denied-count">0</strong> denegados</span>
+            </div>
+            <div class="activity-list" id="activity-list">
+              <p class="empty-state">Las decisiones aparecerán aquí.</p>
+            </div>
+          </section>
+
+          <section class="notice-card">
+            <span class="notice-icon">i</span>
+            <div><strong>Prototipo de validación</strong><p>El modelo todavía debe evaluarse con vehículos y patentes chilenas reales.</p></div>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <div class="decision-overlay" id="decision-overlay" hidden>
+      <section class="decision-dialog" role="dialog" aria-modal="true" aria-labelledby="decision-title">
+        <div class="decision-signal"><span></span></div>
+        <p class="eyebrow">CONTROL DE ACCESO</p>
+        <h2 id="decision-title">Patente detectada</h2>
+        <div class="plate-reading" id="decision-plate">Lectura pendiente</div>
+        <p class="decision-copy">Se encontró una patente con <strong id="decision-confidence">—</strong> de confianza.</p>
+        <div class="decision-warning" id="decision-warning">Esta decisión guarda solo metadatos locales. No acciona una barrera física.</div>
+        <div class="decision-actions">
+          <button class="decision-button deny" id="deny-access" type="button">Denegar acceso</button>
+          <button class="decision-button allow" id="allow-access" type="button">Autorizar acceso</button>
+        </div>
+        <p class="decision-error" id="decision-error" hidden></p>
+      </section>
+    </div>
+    <div class="decision-toast" id="decision-toast" hidden></div>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

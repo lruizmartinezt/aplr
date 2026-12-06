@@ -1,0 +1,60 @@
+services:
+  detector:
+    build:
+      context: ./vision
+    environment:
+      STREAM_URL: rtsp://host.docker.internal:8554/cw300
+      MODEL_PATH: /models/yolox_tiny.onnx
+      SCORE_THRESHOLD: "0.35"
+      NMS_THRESHOLD: "0.45"
+      FRAME_INTERVAL: "5"
+      MAX_INFERENCES: "20"
+      OPEN_TIMEOUT_MS: "10000"
+      READ_TIMEOUT_MS: "10000"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ./models:/models:ro
+    restart: "no"
+
+  plate-detector:
+    build:
+      context: ./vision
+    command: ["python", "plate_detector.py"]
+    environment:
+      STREAM_URL: rtsp://host.docker.internal:8554/cw300
+      PLATE_MODEL_PATH: /models/vehicle-license-plate-detection-barrier-0106/FP16/vehicle-license-plate-detection-barrier-0106.xml
+      PLATE_SCORE_THRESHOLD: "0.45"
+      FRAME_INTERVAL: "5"
+      MAX_INFERENCES: "20"
+      OPEN_TIMEOUT_MS: "10000"
+      READ_TIMEOUT_MS: "10000"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ./models:/models:ro
+    restart: "no"
+
+  plate-viewer:
+    build:
+      context: ./vision
+    command: ["python", "plate_viewer.py"]
+    environment:
+      STREAM_URL: rtsp://host.docker.internal:8554/cw300
+      PLATE_MODEL_PATH: /models/plate_yolox_tiny_640.onnx
+      PLATE_SCORE_THRESHOLD: "0.35"
+      FRAME_INTERVAL: "3"
+      OPEN_TIMEOUT_MS: "10000"
+      READ_TIMEOUT_MS: "10000"
+      JPEG_QUALITY: "82"
+      CAMERA_DIRECTION: entry
+      ACCESS_DB_PATH: /data/alpr.db
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - ./models:/models:ro
+      - ./data:/data
+    restart: unless-stopped
+

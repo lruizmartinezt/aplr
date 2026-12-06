@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="POC local de Nexo Vision, plataforma modular de visión inteligente.">
+  <title>Nexo Vision · Centro de control</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div><strong>Nexo Vision</strong><small>Centro de control</small></div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="overview"><span>⌂</span>Resumen</button>
+        <button class="nav-item" data-view="locations"><span>◇</span>Ubicaciones</button>
+        <button class="nav-item" data-view="services"><span>▦</span>Servicios</button>
+        <button class="nav-item" data-view="alerts"><span>◉</span>Centro operativo</button>
+        <button class="nav-item" data-view="rules"><span>⌁</span>Reglas</button>
+        <button class="nav-item" data-view="devices"><span>▣</span>Dispositivos</button>
+        <button class="nav-item" data-view="people"><span>♙</span>Personas y acceso</button>
+        <button class="nav-item" data-view="account"><span>⚙</span>Cuenta y organización</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-note"><span>✓</span><p><strong>Procesamiento local</strong>El video no sale de tus instalaciones.</p></div>
+        <button class="profile-button" id="profile-button">
+          <span class="avatar">LR</span><span><strong>Luis Ruiz</strong><small>Administrador</small></span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menú">☰</button>
+        <div class="account-switcher">
+          <label for="account-select">Cuenta activa</label>
+          <select id="account-select"></select>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="notification-button" aria-label="Ver alertas"><span>●</span>♢</button>
+          <button class="primary-button" id="new-alert-button">Simular evento</button>
+        </div>
+      </header>
+
+      <div id="app-content" class="content" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <dialog id="event-dialog" class="dialog">
+    <form method="dialog" id="event-form">
+      <div class="dialog-header"><div><p class="eyebrow">MODO DEMOSTRACIÓN</p><h2>Simular un evento</h2></div><button type="button" class="close-button dialog-close" aria-label="Cerrar">×</button></div>
+      <p class="dialog-copy">Selecciona un servicio para probar cómo recibiría y gestionaría una alerta el usuario.</p>
+      <label>Tipo de evento<select id="event-type"></select></label>
+      <label>Ubicación<select id="event-location"></select></label>
+      <div class="dialog-actions"><button type="button" class="secondary-button dialog-close">Cancelar</button><button type="submit" class="primary-button">Crear evento</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="location-dialog" class="dialog">
+    <form method="dialog" id="location-form">
+      <div class="dialog-header"><div><p class="eyebrow">NUEVA UBICACIÓN</p><h2 id="location-dialog-title">Agregar ubicación</h2></div><button type="button" class="close-button dialog-close" aria-label="Cerrar">×</button></div>
+      <label>Nombre<input id="location-name" required maxlength="60" placeholder="Ej. Sede Las Condes"></label>
+      <label>Tipo<select id="location-type"><option value="office">Sede</option><option value="residence">Residencia</option><option value="home">Hogar</option><option value="condominium">Condominio</option></select></label>
+      <div class="dialog-actions"><button type="button" class="secondary-button dialog-close">Cancelar</button><button type="submit" class="primary-button">Guardar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="camera-dialog" class="dialog camera-dialog">
+    <form method="dialog" id="camera-form">
+      <input type="hidden" id="camera-location-id">
+      <input type="hidden" id="camera-zone-id">
+      <input type="hidden" id="camera-id">
+      <div class="dialog-header"><div><p class="eyebrow">CONFIGURACIÓN LOCAL</p><h2 id="camera-dialog-title">Configurar cámara</h2></div><button type="button" class="close-button dialog-close" aria-label="Cerrar">×</button></div>
+      <p class="dialog-copy" id="camera-dialog-context"></p>
+      <div class="form-grid">
+        <label>Nombre<input id="camera-name" required maxlength="60" placeholder="Ej. Cámara portón norte"></label>
+        <label>Estado<select id="camera-status"><option value="online">Conectada</option><option value="offline">Desconectada</option><option value="setup">Por configurar</option></select></label>
+      </div>
+      <label>Servicio asignado<select id="camera-service"></select></label>
+      <div id="service-config" class="service-config"></div>
+      <div class="dialog-actions"><button type="button" class="secondary-button dialog-close">Cancelar</button><button type="submit" class="primary-button">Guardar configuración</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="member-dialog" class="dialog member-dialog">
+    <form method="dialog" id="member-form">
+      <input type="hidden" id="member-id">
+      <div class="dialog-header"><div><p class="eyebrow">MEMBRESÍA DE CUENTA</p><h2 id="member-dialog-title">Invitar persona</h2></div><button type="button" class="close-button dialog-close" aria-label="Cerrar">×</button></div>
+      <p class="dialog-copy">El rol define las acciones permitidas y el alcance determina dónde puede realizarlas.</p>
+      <div class="form-grid">
+        <label>Nombre<input id="member-name" required maxlength="70" placeholder="Ej. Andrea Pérez"></label>
+        <label>Correo<input id="member-email" required type="email" maxlength="100" placeholder="andrea@ejemplo.cl"></label>
+      </div>
+      <div class="form-grid">
+        <label>Rol<select id="member-role"></select></label>
+        <label>Estado<select id="member-status"><option value="active">Activo</option><option value="invited">Invitación pendiente</option><option value="suspended">Suspendido</option></select></label>
+      </div>
+      <label>Nivel de alcance<select id="member-scope-type"><option value="account">Toda la cuenta</option><option value="location">Ubicaciones específicas</option><option value="zone">Zonas específicas</option></select></label>
+      <div id="member-scope-targets" class="scope-targets"></div>
+      <div class="member-service-scope"><span class="field-caption">Servicios permitidos</span><div id="member-services" class="event-checks"></div></div>
+      <div class="dialog-actions"><button type="button" class="secondary-button dialog-close">Cancelar</button><button type="submit" class="primary-button">Guardar membresía</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="account-dialog" class="dialog member-dialog">
+    <form method="dialog" id="account-form">
+      <div class="dialog-header"><div><p class="eyebrow">CONFIGURACIÓN DEL TENANT</p><h2>Editar cuenta</h2></div><button type="button" class="close-button dialog-close" aria-label="Cerrar">×</button></div>
+      <p class="dialog-copy">Puedes modificar los datos visibles. El identificador interno y el aislamiento son administrados por el sistema.</p>
+      <div class="form-grid">
+        <label>Nombre visible<input id="account-name" required maxlength="80"></label>
+        <label>Tipo de cuenta<select id="account-type" disabled><option value="personal">Cuenta personal</option><option value="organization">Organización</option></select></label>
+      </div>
+      <div class="form-grid">
+        <label>Correo de contacto<input id="account-contact" required type="email" maxlength="100"></label>
+        <label>Estado<select id="account-status" disabled><option value="active">Activa</option><option value="setup">En configuración</option><option value="suspended">Suspendida</option></select></label>
+      </div>
+      <div class="form-grid">
+        <label>Zona horaria<select id="account-timezone"><option value="America/Santiago">Chile · Santiago</option><option value="America/Bogota">Colombia · Bogotá</option><option value="America/Mexico_City">México · Ciudad de México</option></select></label>
+        <label>Idioma<select id="account-language"><option value="es-CL">Español · Chile</option><option value="es">Español</option><option value="en">English</option></select></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="secondary-button dialog-close">Cancelar</button><button type="submit" class="primary-button">Guardar cambios</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="onboarding-dialog" class="dialog onboarding-dialog">
+    <form method="dialog" id="onboarding-form">
+      <div class="dialog-header"><div><p class="eyebrow">NUEVA CUENTA</p><h2>Configurar tenant</h2></div><button type="button" class="close-button dialog-close" aria-label="Cerrar">×</button></div>
+      <div id="onboarding-progress" class="onboarding-progress"></div>
+      <div id="onboarding-content" class="onboarding-content"></div>
+      <div class="dialog-actions onboarding-actions"><button type="button" class="secondary-button" id="onboarding-back">Atrás</button><button type="submit" class="primary-button" id="onboarding-next">Continuar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="operation-dialog" class="dialog operation-dialog">
+    <div id="operation-content"></div>
+  </dialog>
+
+  <dialog id="rule-dialog" class="dialog member-dialog">
+    <form method="dialog" id="rule-form">
+      <input type="hidden" id="rule-id">
+      <div class="dialog-header"><div><p class="eyebrow">AUTOMATIZACIÓN</p><h2 id="rule-dialog-title">Nueva regla</h2></div><button type="button" class="close-button dialog-close" aria-label="Cerrar">×</button></div>
+      <p class="dialog-copy">Define qué eventos activan una respuesta y bajo qué alcance.</p>
+      <label>Nombre de la regla<input id="rule-name" required maxlength="80"></label>
+      <div class="form-grid"><label>Servicio<select id="rule-service"></select></label><label>Evento<select id="rule-event"></select></label></div>
+      <div class="form-grid"><label>Alcance<select id="rule-scope"><option value="account">Toda la cuenta</option><option value="zone">Zona específica</option></select></label><label>Zona<select id="rule-zone"></select></label></div>
+      <div class="form-grid"><label>Acción<select id="rule-action"><option value="create_alert">Crear alerta</option><option value="log_only">Solo registrar evento</option></select></label><label>Severidad<select id="rule-severity"><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option></select></label></div>
+      <div class="form-grid"><label>Asignar a<select id="rule-assignee"></select></label><label>Escalar después de<input id="rule-escalation" type="number" min="0" max="120" value="0"><small>Minutos; 0 desactiva escalamiento.</small></label></div>
+      <div class="event-checks rule-flags"><label><input type="checkbox" id="rule-grouping" checked><span>Agrupar repeticiones</span></label><label><input type="checkbox" id="rule-human"><span>Confirmación humana</span></label></div>
+      <div class="dialog-actions"><button type="button" class="secondary-button dialog-close">Cancelar</button><button type="submit" class="primary-button">Guardar regla</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="device-dialog" class="dialog member-dialog">
+    <div id="device-content"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
